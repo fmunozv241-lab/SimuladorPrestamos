@@ -1,0 +1,60 @@
+@page
+@model IndexModel
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simulador de préstamos bancarios</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<main>
+    <header><p class="eyebrow">SIMULACIÓN FINANCIERA</p><h1>Simulador de préstamos bancarios</h1>
+    <p>Calcula el cronograma de pagos de un préstamo con cuotas mensuales.</p></header>
+    <section class="panel">
+        <form method="post">
+            <div asp-validation-summary="ModelOnly" class="error"></div>
+            <div class="fields">
+                <div class="full"><label asp-for="Prestamo.Cliente">Cliente</label>
+                <input asp-for="Prestamo.Cliente" placeholder="Nombre del cliente" required />
+                <span asp-validation-for="Prestamo.Cliente" class="error"></span></div>
+                <div class="full"><label asp-for="Prestamo.Monto">Monto del préstamo (S/)</label>
+                <input asp-for="Prestamo.Monto" type="number" min="0.01" max="100000000" step="0.01" required />
+                <span asp-validation-for="Prestamo.Monto" class="error"></span></div>
+                <div><label asp-for="Prestamo.TasaInteres">Tasa de interés mensual (%)</label>
+                <input asp-for="Prestamo.TasaInteres" type="number" min="0" max="100" step="0.01" required />
+                <span asp-validation-for="Prestamo.TasaInteres" class="error"></span></div>
+                <div><label asp-for="Prestamo.NumeroCuotas">Número de cuotas</label>
+                <input asp-for="Prestamo.NumeroCuotas" type="number" min="1" max="360" required />
+                <span asp-validation-for="Prestamo.NumeroCuotas" class="error"></span></div>
+            </div>
+            <button type="submit">Calcular cronograma</button>
+        </form>
+    </section>
+    @if (Model.Cronograma.Count > 0)
+    {
+        <section class="panel results">
+            <h2>Cronograma de pagos</h2>
+            <p>Cliente: <strong>@Model.Prestamo.Cliente</strong></p>
+            <div class="summary">
+                <div><small>Capital prestado</small><strong>S/ @(Model.Cronograma.Sum(c => c.CapitalPagado).ToString("N2"))</strong></div>
+                <div><small>Total intereses</small><strong>S/ @(Model.Cronograma.Sum(c => c.Interes).ToString("N2"))</strong></div>
+                <div><small>Total a pagar</small><strong>S/ @(Model.Cronograma.Sum(c => c.TotalCuota).ToString("N2"))</strong></div>
+            </div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Cuota</th><th>Capital pagado</th><th>Interés</th><th>Total cuota</th><th>Capital pendiente</th><th>Fecha</th></tr></thead>
+                <tbody>
+                @foreach (var cuota in Model.Cronograma)
+                {
+                    <tr><td>@cuota.Numero</td><td>@cuota.CapitalPagado.ToString("N2")</td><td>@cuota.Interes.ToString("N2")</td><td>@cuota.TotalCuota.ToString("N2")</td><td>@cuota.CapitalPendiente.ToString("N2")</td><td>@cuota.Fecha.ToString("dd/MM/yyyy")</td></tr>
+                }
+                </tbody>
+                <tfoot><tr><th>Total</th><td>@(Model.Cronograma.Sum(c => c.CapitalPagado).ToString("N2"))</td><td>@(Model.Cronograma.Sum(c => c.Interes).ToString("N2"))</td><td>@(Model.Cronograma.Sum(c => c.TotalCuota).ToString("N2"))</td><td>0.00</td><td>—</td></tr></tfoot>
+            </table></div>
+        </section>
+    }
+    <footer>Sistema de amortización francés · No incluye seguros ni comisiones. Primera cuota a un mes de la simulación.</footer>
+</main>
+</body>
+</html>
